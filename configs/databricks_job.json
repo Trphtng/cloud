@@ -1,0 +1,83 @@
+{
+  "name": "stock-prediction-daily-workflow",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 0,
+  "schedule": {
+    "quartz_cron_expression": "0 0 18 * * ?",
+    "timezone_id": "Asia/Ho_Chi_Minh",
+    "pause_status": "PAUSED"
+  },
+  "tasks": [
+    {
+      "task_key": "ingestion",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Repos/your-user/stock_prediction/notebooks/01_ingestion_job",
+        "base_parameters": {
+          "config_path": "/Workspace/Repos/your-user/stock_prediction/configs/app_config.yaml"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1
+      }
+    },
+    {
+      "task_key": "etl",
+      "depends_on": [
+        {
+          "task_key": "ingestion"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Repos/your-user/stock_prediction/notebooks/02_etl_job",
+        "base_parameters": {
+          "config_path": "/Workspace/Repos/your-user/stock_prediction/configs/app_config.yaml"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1
+      }
+    },
+    {
+      "task_key": "train",
+      "depends_on": [
+        {
+          "task_key": "etl"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Repos/your-user/stock_prediction/notebooks/03_train_job",
+        "base_parameters": {
+          "config_path": "/Workspace/Repos/your-user/stock_prediction/configs/app_config.yaml"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1
+      }
+    },
+    {
+      "task_key": "dashboard",
+      "depends_on": [
+        {
+          "task_key": "train"
+        }
+      ],
+      "notebook_task": {
+        "notebook_path": "/Workspace/Repos/your-user/stock_prediction/notebooks/04_dashboard_job",
+        "base_parameters": {
+          "config_path": "/Workspace/Repos/your-user/stock_prediction/configs/app_config.yaml"
+        }
+      },
+      "new_cluster": {
+        "spark_version": "14.3.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1
+      }
+    }
+  ]
+}

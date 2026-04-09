@@ -1,0 +1,55 @@
+project:
+  name: stock-prediction-databricks
+  environment: local
+
+data:
+  tickers:
+    - AAPL
+    - TSLA
+    - MSFT
+  start_date: "2018-01-01"
+  end_date: "2026-12-31"
+  interval: "1d"
+  prediction_horizon: 1
+
+storage:
+  raw_parquet_dir: data/raw
+  processed_parquet_dir: data/processed
+  delta_table_path: data/delta/stock_features
+  predictions_output_path: artifacts/predictions/latest_predictions.parquet
+  metrics_output_path: artifacts/model_metrics/model_metrics.json
+  model_registry_dir: artifacts/models
+  dashboard_output_html: artifacts/dashboard/stock_dashboard.html
+
+ml:
+  target_column: target_close
+  feature_columns:
+    - open
+    - high
+    - low
+    - close
+    - volume
+    - ma10
+    - ma20
+    - lag_1
+    - lag_2
+    - lag_3
+    - daily_return
+    - rsi_14
+  categorical_features:
+    - ticker
+  test_size: 0.2
+  random_state: 42
+
+api:
+  host: 0.0.0.0
+  port: 8000
+
+databricks:
+  catalog: main
+  schema: stock_prediction
+  delta_table_name: stock_features
+  prediction_table_name: stock_predictions
+  use_unity_catalog: false
+  dbfs_base_dir: dbfs:/FileStore/stock_prediction
+
